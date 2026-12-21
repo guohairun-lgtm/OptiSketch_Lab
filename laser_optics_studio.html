@@ -64,13 +64,27 @@
     input[type="range"] {
       accent-color: #06b6d4;
     }
+    #canvasViewport, #workbenchSvg, #beamPlotCanvas {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 1023px) {
+      .port-handle {
+        stroke-width: 6px;
+        paint-order: stroke;
+      }
+    }
   </style>
 </head>
-<body class="h-screen w-screen flex flex-col bg-lab-bg text-slate-200">
+<body class="h-[100dvh] w-screen flex flex-col bg-lab-bg text-slate-200">
 
   <!-- TOP TOOLBAR -->
-  <header class="h-12 shrink-0 bg-lab-panel border-b border-lab-border px-3 flex items-center justify-between gap-2 z-30">
-    <div class="flex items-center gap-2.5 min-w-0">
+  <header class="min-h-[3rem] py-1.5 sm:py-0 sm:h-12 shrink-0 bg-lab-panel border-b border-lab-border px-2 sm:px-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 z-40">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1 sm:flex-initial">
       <button id="btnToggleLeft" title="Toggle Component Library" class="lg:hidden p-1.5 rounded-md bg-lab-card hover:bg-lab-hover border border-lab-border text-slate-300">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
@@ -93,7 +107,7 @@
       <!-- Preset Selector + Save/Edit/Delete Custom Presets -->
       <div class="flex items-center gap-1">
         <label for="presetSelect" class="text-[11px] text-slate-400 hidden xl:inline">Preset:</label>
-        <select id="presetSelect" class="bg-lab-card border border-lab-border text-xs text-slate-200 rounded-md px-2 py-1 focus:outline-none focus:border-cyan-500 max-w-[160px] sm:max-w-[210px]">
+        <select id="presetSelect" class="bg-lab-card border border-lab-border text-xs text-slate-200 rounded-md px-1.5 sm:px-2 py-1 focus:outline-none focus:border-cyan-500 max-w-[138px] sm:max-w-[210px]">
           <option value="user_default_project">1. photonic chip coupling</option>
           <option value="keplerian">2. Free-Space Beam Expander (4f)</option>
         </select>
@@ -104,7 +118,7 @@
     </div>
 
     <!-- Center Tools -->
-    <div class="flex items-center gap-1 bg-lab-bg/70 p-1 rounded-lg border border-lab-border">
+    <div class="flex items-center gap-1 bg-lab-bg/70 p-0.5 sm:p-1 rounded-lg border border-lab-border order-3 sm:order-2">
       <button id="toolSelect" data-mode="select" class="mode-btn px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 bg-cyan-500/20 text-cyan-300 border border-cyan-500/40" title="Select &amp; Move (V)">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3l14 9-6 2-3 6z"/></svg>
         <span class="hidden md:inline">Select</span>
@@ -120,7 +134,7 @@
     </div>
 
     <!-- Right Actions & Status -->
-    <div class="flex items-center gap-1.5">
+    <div class="flex items-center gap-1 sm:gap-1.5 order-2 sm:order-3">
       <div id="statusBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span id="statusText">Ready</span>
@@ -179,8 +193,11 @@
   <!-- MAIN WORKSPACE -->
   <div class="flex-1 flex min-h-0 relative overflow-hidden">
 
+    <!-- Mobile Drawer Backdrop -->
+    <div id="mobileDrawerBackdrop" class="hidden fixed inset-0 bg-black/55 backdrop-blur-[1px] z-[25] lg:hidden"></div>
+
     <!-- LEFT SIDEBAR: OPTICS COMPONENT LIBRARY -->
-    <aside id="leftSidebar" class="w-64 shrink-0 bg-lab-panel border-r border-lab-border flex flex-col min-h-0 z-20 absolute lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <aside id="leftSidebar" class="w-[min(18rem,86vw)] lg:w-64 shrink-0 bg-lab-panel border-r border-lab-border flex flex-col min-h-0 z-30 lg:z-20 absolute lg:static inset-y-0 left-0 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-2xl lg:shadow-none">
       <div class="p-2.5 border-b border-lab-border">
         <div class="relative">
           <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -252,8 +269,8 @@
     <!-- CENTER: INTERACTIVE BREADBOARD CANVAS -->
     <main class="flex-1 relative flex flex-col min-w-0 min-h-0 bg-lab-bg">
       <!-- Breadboard Sub-bar -->
-      <div class="h-8 shrink-0 bg-lab-panel/70 border-b border-lab-border px-3 flex items-center justify-between text-[11px] text-slate-400">
-        <div class="flex items-center gap-2.5 overflow-x-auto">
+      <div class="h-9 sm:h-8 shrink-0 bg-lab-panel/70 border-b border-lab-border px-2 sm:px-3 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+        <div class="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar">
           <span class="text-[10px] uppercase tracking-wider text-slate-400 shrink-0 hidden sm:inline">Wire:</span>
           <div class="flex items-center bg-lab-bg border border-lab-border rounded p-0.5 shrink-0" title="选择默认连线类型（空间光路自动加反射镜，光纤/电线自动圆弧拐角）">
             <button data-conn="free-space" class="conn-type-btn px-2 py-0.5 rounded text-[10px] font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">空间光路</button>
@@ -327,9 +344,9 @@
         <!-- Floating Bottom-Left Legend / Quick Actions -->
         <div class="absolute bottom-3 left-3 flex items-center gap-2 pointer-events-none">
           <div class="bg-lab-panel/90 backdrop-blur border border-lab-border rounded-lg px-2.5 py-1.5 text-[11px] text-slate-300 shadow-lg pointer-events-auto flex items-center gap-2.5">
-            <span id="coordReadout" class="font-mono text-slate-400">x: 0 mm, y: 0 mm</span>
-            <span class="text-slate-600">|</span>
-            <button id="btnCenterView" class="text-cyan-400 hover:text-cyan-300 font-medium">Reset View</button>
+            <span id="coordReadout" class="font-mono text-slate-400 hidden sm:inline">x: 0 mm, y: 0 mm</span>
+            <span class="text-slate-600 hidden sm:inline">|</span>
+            <button id="btnCenterView" class="text-cyan-400 hover:text-cyan-300 font-medium">适配视图</button>
           </div>
         </div>
       </div>
@@ -351,7 +368,7 @@
         </div>
 
         <!-- Dock Body (3-Column Horizontal Layout) -->
-        <div id="gaussianDockBody" class="h-48 p-2.5 grid grid-cols-1 md:grid-cols-12 gap-2.5 overflow-hidden">
+        <div id="gaussianDockBody" class="max-h-[42dvh] md:max-h-none md:h-48 p-2 sm:p-2.5 grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-2.5 overflow-y-auto md:overflow-hidden">
           <!-- Col 1: Key Metrics -->
           <div id="gaussianMetrics" class="md:col-span-3 grid grid-cols-2 gap-1.5 content-stretch">
             <div class="bg-lab-card border border-lab-border rounded-md p-2">
@@ -405,7 +422,7 @@
     </main>
 
     <!-- RIGHT SIDEBAR: SLIM INSPECTOR & DIAGNOSTICS (Default: Inspector) -->
-    <aside id="rightSidebar" class="w-64 xl:w-72 shrink-0 bg-lab-panel border-l border-lab-border flex flex-col min-h-0 z-20 absolute lg:static inset-y-0 right-0 transform translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <aside id="rightSidebar" class="w-[min(18rem,86vw)] lg:w-64 xl:w-72 shrink-0 bg-lab-panel border-l border-lab-border flex flex-col min-h-0 z-30 lg:z-20 absolute lg:static inset-y-0 right-0 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-2xl lg:shadow-none">
       <!-- Tabs -->
       <div class="flex border-b border-lab-border shrink-0 bg-lab-bg/40">
         <button class="right-tab flex-1 py-2 text-xs font-medium border-b-2 border-cyan-400 text-cyan-300" data-tab="inspector">Inspector</button>
@@ -4087,28 +4104,115 @@
         addComponent(type, x, y, sku, customId);
       });
 
-      // Mouse down on SVG
-      svg.addEventListener('mousedown', e => {
+      // Unified Pointer Events + Two-Finger Pinch Zoom / Pan
+      const MIN_ZOOM = 0.25;
+      const MAX_ZOOM = 2.5;
+      const activePointers = new Map(); // pointerId -> { x, y }
+      let pinchState = null;
+      let lastTap = { time: 0, nodeId: null };
+
+      function fitViewToCircuit(padding = 32) {
+        if (!state.nodes || state.nodes.length === 0) {
+          state.pan = { x: 10, y: 20 };
+          state.zoom = 0.78;
+          document.getElementById('zoomLabel').textContent = '78%';
+          renderWorkbench();
+          return;
+        }
+        const rect = vp.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        state.nodes.forEach(n => {
+          const w = Number(n.width) || 96;
+          const h = Number(n.height) || 64;
+          minX = Math.min(minX, n.x - w / 2 - 24);
+          maxX = Math.max(maxX, n.x + w / 2 + 24);
+          minY = Math.min(minY, n.y - h / 2 - 24);
+          maxY = Math.max(maxY, n.y + h / 2 + 28);
+        });
+        const bw = Math.max(120, maxX - minX);
+        const bh = Math.max(120, maxY - minY);
+        const scaleX = (rect.width - padding * 2) / bw;
+        const scaleY = (rect.height - padding * 2) / bh;
+        const nextZoom = Math.min(1.6, Math.max(MIN_ZOOM, Math.min(scaleX, scaleY)));
+        state.zoom = nextZoom;
+        state.pan = {
+          x: (rect.width - bw * nextZoom) / 2 - minX * nextZoom,
+          y: (rect.height - bh * nextZoom) / 2 - minY * nextZoom
+        };
+        document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+        renderWorkbench();
+      }
+      window.__optiFitView = fitViewToCircuit;
+
+      function startPinchIfReady() {
+        if (activePointers.size < 2) return;
+        const pts = Array.from(activePointers.values());
+        const p1 = pts[0], p2 = pts[1];
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const worldAnchor = clientToWorld(midX, midY);
+        if (dragState && dragState.type === 'link') {
+          document.getElementById('tempLinkLayer').innerHTML = '';
+        }
+        dragState = null;
+        pinchState = {
+          startDist: Math.max(10, dist),
+          startZoom: state.zoom,
+          worldX: worldAnchor.x,
+          worldY: worldAnchor.y
+        };
+      }
+
+      svg.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+
+        // Two-finger pinch zoom / pan
+        if (activePointers.size >= 2) {
+          e.preventDefault();
+          startPinchIfReady();
+          return;
+        }
+
         const portEl = e.target.closest('.port-handle');
         if (portEl) {
           e.stopPropagation();
+          e.preventDefault();
           const nodeId = portEl.dataset.nodeId;
           const portId = portEl.dataset.portId;
           const node = state.nodes.find(n => n.id === nodeId);
           const pos = getPortWorldPos(node, portId);
-          dragState = { type: 'link', fromNode: nodeId, fromPort: portId, x1: pos.x, y1: pos.y };
+          dragState = { type: 'link', pointerId: e.pointerId, fromNode: nodeId, fromPort: portId, x1: pos.x, y1: pos.y };
           return;
         }
 
         const nodeEl = e.target.closest('.node-group');
         if (nodeEl) {
           e.stopPropagation();
+          e.preventDefault();
           const id = nodeEl.dataset.nodeId;
           state.selectedNodeId = id;
           state.selectedLinkId = null;
           const node = state.nodes.find(n => n.id === id);
           const pt = clientToWorld(e.clientX, e.clientY);
-          dragState = { type: 'node', id, offX: pt.x - node.x, offY: pt.y - node.y };
+
+          // Double-tap rotation for touch screens
+          if (e.pointerType === 'touch') {
+            const now = Date.now();
+            if (lastTap.nodeId === id && (now - lastTap.time) < 320) {
+              node.rot = ((node.rot || 0) + 45) % 360;
+              lastTap = { time: 0, nodeId: null };
+              runSimulation();
+              renderAll();
+              return;
+            }
+            lastTap = { time: now, nodeId: id };
+          }
+
+          dragState = { type: 'node', pointerId: e.pointerId, id, offX: pt.x - node.x, offY: pt.y - node.y };
           renderWorkbench();
           renderInspector();
           return;
@@ -4126,9 +4230,10 @@
         }
 
         // Pan background
+        e.preventDefault();
         state.selectedNodeId = null;
         state.selectedLinkId = null;
-        dragState = { type: 'pan', startX: e.clientX - state.pan.x, startY: e.clientY - state.pan.y };
+        dragState = { type: 'pan', pointerId: e.pointerId, startX: e.clientX - state.pan.x, startY: e.clientY - state.pan.y };
         renderWorkbench();
         renderInspector();
       });
@@ -4145,11 +4250,36 @@
         }
       });
 
-      window.addEventListener('mousemove', e => {
-        const pt = clientToWorld(e.clientX, e.clientY);
-        document.getElementById('coordReadout').textContent = `x: ${Math.round(pt.x * PX_TO_MM)} mm, y: ${Math.round(pt.y * PX_TO_MM)} mm`;
+      window.addEventListener('pointermove', e => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
 
-        if (!dragState) return;
+        // Two-finger pinch zoom & simultaneous pan
+        if (pinchState && activePointers.size >= 2) {
+          e.preventDefault();
+          const pts = Array.from(activePointers.values());
+          const p1 = pts[0], p2 = pts[1];
+          const midX = (p1.x + p2.x) / 2;
+          const midY = (p1.y + p2.y) / 2;
+          const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+          const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, pinchState.startZoom * (dist / pinchState.startDist)));
+          const rect = vp.getBoundingClientRect();
+          state.zoom = nextZoom;
+          state.pan.x = (midX - rect.left) - pinchState.worldX * nextZoom;
+          state.pan.y = (midY - rect.top) - pinchState.worldY * nextZoom;
+          document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
+          renderWorkbench();
+          return;
+        }
+
+        const pt = clientToWorld(e.clientX, e.clientY);
+        const readout = document.getElementById('coordReadout');
+        if (readout) {
+          readout.textContent = `x: ${Math.round(pt.x * PX_TO_MM)} mm, y: ${Math.round(pt.y * PX_TO_MM)} mm`;
+        }
+
+        if (!dragState || (dragState.pointerId !== undefined && dragState.pointerId !== e.pointerId)) return;
         if (dragState.type === 'node') {
           const node = state.nodes.find(n => n.id === dragState.id);
           if (!node) return;
@@ -4173,11 +4303,25 @@
         }
       });
 
-      window.addEventListener('mouseup', e => {
-        if (!dragState) return;
+      function finishPointer(e) {
+        activePointers.delete(e.pointerId);
+        try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (pinchState && activePointers.size < 2) {
+          pinchState = null;
+          // Transition seamlessly into single-finger pan for the remaining finger
+          if (activePointers.size === 1) {
+            const [remId, remPos] = Array.from(activePointers.entries())[0];
+            dragState = { type: 'pan', pointerId: remId, startX: remPos.x - state.pan.x, startY: remPos.y - state.pan.y };
+          }
+          return;
+        }
+
+        if (!dragState || (dragState.pointerId !== undefined && dragState.pointerId !== e.pointerId)) return;
         if (dragState.type === 'link') {
           document.getElementById('tempLinkLayer').innerHTML = '';
-          const portEl = e.target.closest('.port-handle');
+          const hit = document.elementFromPoint(e.clientX, e.clientY);
+          const portEl = hit ? hit.closest('.port-handle') : (e.target && e.target.closest ? e.target.closest('.port-handle') : null);
           if (portEl) {
             const toNode = portEl.dataset.nodeId;
             const toPort = portEl.dataset.portId;
@@ -4209,32 +4353,37 @@
           }
         }
         dragState = null;
-      });
+      }
 
-      // Zoom
+      window.addEventListener('pointerup', finishPointer);
+      window.addEventListener('pointercancel', finishPointer);
+
+      // Zoom (wheel centered on cursor)
       vp.addEventListener('wheel', e => {
         e.preventDefault();
         const factor = e.deltaY < 0 ? 1.1 : 0.9;
-        state.zoom = Math.min(2.5, Math.max(0.4, state.zoom * factor));
+        const rect = vp.getBoundingClientRect();
+        const worldAnchor = clientToWorld(e.clientX, e.clientY);
+        const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, state.zoom * factor));
+        state.zoom = nextZoom;
+        state.pan.x = (e.clientX - rect.left) - worldAnchor.x * nextZoom;
+        state.pan.y = (e.clientY - rect.top) - worldAnchor.y * nextZoom;
         document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
         renderWorkbench();
       }, { passive: false });
 
       document.getElementById('btnZoomIn').addEventListener('click', () => {
-        state.zoom = Math.min(2.5, state.zoom * 1.15);
+        state.zoom = Math.min(MAX_ZOOM, state.zoom * 1.15);
         document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
         renderWorkbench();
       });
       document.getElementById('btnZoomOut').addEventListener('click', () => {
-        state.zoom = Math.max(0.4, state.zoom / 1.15);
+        state.zoom = Math.max(MIN_ZOOM, state.zoom / 1.15);
         document.getElementById('zoomLabel').textContent = Math.round(state.zoom * 100) + '%';
         renderWorkbench();
       });
       document.getElementById('btnCenterView').addEventListener('click', () => {
-        state.pan = { x: 10, y: 20 };
-        state.zoom = 0.78;
-        document.getElementById('zoomLabel').textContent = '78%';
-        renderWorkbench();
+        fitViewToCircuit(window.innerWidth < 1024 ? 20 : 36);
       });
 
       // Toolbar controls
@@ -4566,9 +4715,9 @@
         renderGaussianPanel();
       });
 
-      // Gaussian plot hover
+      // Gaussian plot probe (mouse & touch via Pointer Events)
       const plotCanvas = document.getElementById('beamPlotCanvas');
-      plotCanvas.addEventListener('mousemove', e => {
+      const handlePlotProbe = e => {
         const paths = state.simResult?.gaussianPaths || [];
         const path = paths[state.activePathIdx];
         if (!path) return;
@@ -4581,20 +4730,45 @@
         document.getElementById('plotHoverInfo').textContent = `z=${fmtLen(z)} · w=${fmtBeam(p.w)}`;
         drawBeamPlot(path);
         updateSpotPreview(path, z);
-      });
-      plotCanvas.addEventListener('mouseleave', () => {
+      };
+      plotCanvas.addEventListener('pointerdown', handlePlotProbe);
+      plotCanvas.addEventListener('pointermove', handlePlotProbe);
+      plotCanvas.addEventListener('pointerleave', () => {
         state.plotHoverZ = null;
         document.getElementById('plotHoverInfo').textContent = 'Hover plot to probe z';
         renderGaussianPanel();
       });
 
-      // Mobile sidebar toggles
+      // Mobile sidebar toggles + backdrop
+      const leftSb = document.getElementById('leftSidebar');
+      const rightSb = document.getElementById('rightSidebar');
+      const drawerBackdrop = document.getElementById('mobileDrawerBackdrop');
+      function syncDrawerBackdrop() {
+        if (!drawerBackdrop) return;
+        const leftOpen = !leftSb.classList.contains('-translate-x-full');
+        const rightOpen = !rightSb.classList.contains('translate-x-full');
+        drawerBackdrop.classList.toggle('hidden', !(leftOpen || rightOpen));
+      }
+      function closeMobileDrawers() {
+        leftSb.classList.add('-translate-x-full');
+        rightSb.classList.add('translate-x-full');
+        syncDrawerBackdrop();
+      }
       document.getElementById('btnToggleLeft').addEventListener('click', () => {
-        document.getElementById('leftSidebar').classList.toggle('-translate-x-full');
+        const opening = leftSb.classList.contains('-translate-x-full');
+        leftSb.classList.toggle('-translate-x-full');
+        if (opening) rightSb.classList.add('translate-x-full');
+        syncDrawerBackdrop();
       });
       document.getElementById('btnToggleRight').addEventListener('click', () => {
-        document.getElementById('rightSidebar').classList.toggle('translate-x-full');
+        const opening = rightSb.classList.contains('translate-x-full');
+        rightSb.classList.toggle('translate-x-full');
+        if (opening) leftSb.classList.add('-translate-x-full');
+        syncDrawerBackdrop();
       });
+      if (drawerBackdrop) {
+        drawerBackdrop.addEventListener('click', closeMobileDrawers);
+      }
 
       // Keyboard delete
       window.addEventListener('keydown', e => {
@@ -4649,12 +4823,23 @@
       renderLibrary();
       renderPresetSelect();
       initEvents();
+      if (window.innerWidth < 1024) {
+        const dockBody = document.getElementById('gaussianDockBody');
+        const btnToggleDock = document.getElementById('btnToggleGaussianDock');
+        if (dockBody && btnToggleDock) {
+          dockBody.classList.add('hidden');
+          btnToggleDock.textContent = '▲ 展开';
+        }
+      }
       if (state.autoSave && loadCircuitFromLocal() && state.nodes.length > 0) {
         runSimulation();
         renderAll();
         showToast('已恢复上次自动保存的线路');
       } else {
         loadPreset('user_default_project');
+      }
+      if (window.innerWidth < 1024 && typeof window.__optiFitView === 'function') {
+        requestAnimationFrame(() => window.__optiFitView(18));
       }
     };
   })();
